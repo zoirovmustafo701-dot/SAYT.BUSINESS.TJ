@@ -148,7 +148,7 @@
             <li>✓ Адаптив для ПК</li>
             <li>✓ Анимации</li>
             <li>✓ JavaScript</li>
-            <li>✓ Подключение Instagram</li>
+            <li>✓ Подключение Telegram-бота</li>
         </ul>
         <a href="#contact" class="btn primary">📩 Заказать сайт</a>
     </div>
@@ -187,7 +187,7 @@
         </details>
         <details>
             <summary>Как заказать сайт?<span>+</span></summary>
-            <p>Нажмите кнопку заказа и напишите нам в Instagram.</p>
+            <p>Заполни форму ниже или напиши нам в Instagram — заявка сразу придёт нам в Telegram.</p>
         </details>
         <details>
             <summary>Сколько времени занимает разработка?<span>+</span></summary>
@@ -200,14 +200,33 @@
     <div class="contact-content">
         <div class="section-label">📞 CONTACT</div>
         <h2>Готовы создать <span>свой сайт?</span></h2>
-        <p>Расскажите нам о своём проекте. Обсудим идею и создадим современный сайт для вашего бизнеса.</p>
-        <div class="contact-buttons">
+        <p>Заполните форму — заявка мгновенно придёт мне в Telegram. Или напишите в Instagram.</p>
+
+        <form id="orderForm" class="order-form" novalidate>
+            <div class="form-row">
+                <input type="text" name="name" id="orderName" placeholder="Ваше имя" required maxlength="80" autocomplete="name">
+                <input type="text" name="contact" id="orderContact" placeholder="Телефон / @username / Instagram" required maxlength="120">
+            </div>
+            <select name="service" id="orderService">
+                <option value="Сайт для бизнеса">Сайт для бизнеса</option>
+                <option value="Лендинг">Лендинг</option>
+                <option value="Telegram-бот">Telegram-бот</option>
+                <option value="Python-программа">Python-программа</option>
+                <option value="Другое">Другое</option>
+            </select>
+            <textarea name="message" id="orderMessage" rows="5" placeholder="Расскажите о проекте: что нужно, какие функции, сроки..." required maxlength="2000"></textarea>
+            <input type="text" name="company" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button type="submit" class="btn primary" id="orderSubmit">🚀 Отправить заявку в Telegram</button>
+            <div id="formStatus" class="form-status"></div>
+        </form>
+
+        <div class="contact-buttons" style="margin-top: 24px;">
             <a href="https://www.instagram.com/SAYT.BUSINESS.TJ/" target="_blank" rel="noopener noreferrer" class="btn instagram-btn">📸 Написать в Instagram</a>
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=zoirovm765@gmail.com" target="_blank" rel="noopener noreferrer" class="btn secondary">📧 Написать на Email</a>
         </div>
+
         <div class="contact-info">
             <div><span>📸</span><p>Instagram</p><strong>@sayt.business.tj</strong></div>
-            <div><span>📧</span><p>Email</p><strong>zoirovm765@gmail.com</strong></div>
+            <div><span>🤖</span><p>Telegram-бот</p><strong>Заявки приходят сразу</strong></div>
         </div>
     </div>
 </section>
@@ -230,7 +249,7 @@
         <div class="footer-links">
             <h3>Соцсети</h3>
             <a href="https://www.instagram.com/SAYT.BUSINESS.TJ/" target="_blank" rel="noopener noreferrer">📸 Instagram</a>
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=zoirovm765@gmail.com" target="_blank" rel="noopener noreferrer">📧 Email</a>
+            <a href="#contact">📩 Оставить заявку</a>
         </div>
     </div>
     <div class="footer-bottom">
