@@ -288,11 +288,13 @@ body::after {
 
     padding: 0 25px;
 
-    border-radius: 12px;
+    border-radius: 14px;
 
     text-decoration: none;
 
     font-weight: 800;
+
+    letter-spacing: 0.2px;
 
     transition:
         transform 0.3s,
@@ -325,21 +327,23 @@ body::after {
 .secondary {
     color: white;
 
-    background: #0c0c0c;
+    background: #101827;
 
-    border: 1px solid #292929;
+    border: 1px solid rgba(22, 140, 255, 0.45);
 }
 
 .secondary:hover {
+    background: #13213a;
+
     border-color: #168cff;
 }
 
 .instagram-btn {
     color: white;
 
-    background: #168cff;
+    background: linear-gradient(135deg, #168cff, #7b3cff);
 
-    border: 1px solid #168cff;
+    border: none;
 
     box-shadow:
         0 10px 40px rgba(22, 140, 255, 0.2);
@@ -1057,6 +1061,8 @@ summary {
     font-weight: 800;
 
     list-style: none;
+
+    border-radius: 14px;
 }
 
 summary::-webkit-details-marker {
@@ -1064,10 +1070,16 @@ summary::-webkit-details-marker {
 }
 
 summary span {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(22, 140, 255, 0.5);
     color: #168cff;
-
-    font-size: 25px;
-
+    font-size: 20px;
+    line-height: 1;
     transition: 0.3s;
 }
 
@@ -1177,6 +1189,75 @@ details p {
 
     font-size: 14px;
 }
+
+
+/* =====================================================
+   ORDER FORM
+   ===================================================== */
+
+.order-form {
+    max-width: 640px;
+    margin: 30px auto 0;
+    padding: 26px;
+    background: linear-gradient(145deg, #0d0d0d, #080808);
+    border: 1px solid #202020;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-align: left;
+}
+
+.order-form input,
+.order-form select,
+.order-form textarea {
+    width: 100%;
+    background: #0b0b0b;
+    border: 1px solid #292929;
+    border-radius: 12px;
+    color: #fff;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: 0.25s;
+}
+
+.order-form input:focus,
+.order-form select:focus,
+.order-form textarea:focus {
+    border-color: #168cff;
+    box-shadow: 0 0 0 3px rgba(22, 140, 255, 0.15);
+}
+
+.order-form textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.hp-field {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.form-status {
+    min-height: 22px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.form-status.loading { color: #168cff; }
+.form-status.success { color: #48d597; }
+.form-status.error { color: #ff5c5c; }
 
 
 /* =====================================================
@@ -1547,6 +1628,14 @@ details p {
 
     .contact-info {
         gap: 30px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .order-form {
+        padding: 20px;
     }
 
     .footer {
