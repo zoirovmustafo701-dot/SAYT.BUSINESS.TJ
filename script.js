@@ -1,9 +1,9 @@
 /* =====================================================
-   SAYT.BISSNES.TJ
+   SAYT.BUSINESS.TJ
    JAVASCRIPT
    ===================================================== */
 
-console.log("SAYT.BISSNES.TJ запущен 🚀");
+console.log("SAYT.BUSINESS.TJ запущен 🚀");
 
 
 /* =====================================================
@@ -375,7 +375,7 @@ const copyright =
 if (copyright) {
 
     copyright.textContent =
-        `© ${new Date().getFullYear()} SAYT.BISSNES.TJ`;
+        `© ${new Date().getFullYear()} SAYT.BUSINESS.TJ`;
 
 }
 
