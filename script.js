@@ -6,8 +6,7 @@
 /* ⚠️ СЮДА ВСТАВЬ ССЫЛКУ БОТА НА RENDER/KOYEB + /api/order
    Например:
    const ORDER_API = "https://sayt-business-bot.onrender.com/api/order";
-*/
-const ORDER_API = "https://ТВОЙ-БОТ.onrender.com/api/order";
+*/const ORDER_API = "https://твой-проект.vercel.app/api/order";
 
 console.log("SAYT.BUSINESS.TJ запущен 🚀");
 
