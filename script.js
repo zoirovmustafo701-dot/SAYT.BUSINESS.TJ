@@ -3,10 +3,11 @@
    JAVASCRIPT
    ===================================================== */
 
-/* ⚠️ СЮДА ВСТАВЬ ССЫЛКУ БОТА НА RENDER/KOYEB + /api/order
-   Например:
-   const ORDER_API = "https://sayt-business-bot.onrender.com/api/order";
-*/const ORDER_API = "https://твой-проект.vercel.app/api/order";
+/* ⚠️ ВСТАВЬ СЮДА РЕАЛЬНЫЙ URL С VERCEL + /api/order
+   Пример:
+   const ORDER_API = "https://sayt-business-tj.vercel.app/api/order";
+*/
+const ORDER_API = "https://твой-проект.vercel.app/api/order";
 
 console.log("SAYT.BUSINESS.TJ запущен 🚀");
 
@@ -182,8 +183,8 @@ if (orderForm) {
             return;
         }
 
-        if (!ORDER_API || ORDER_API.includes("ТВОЙ-БОТ")) {
-            setStatus("⚠️ URL бота ещё не указан в script.js (ORDER_API).", "error");
+        if (!ORDER_API || ORDER_API.includes("твой-проект") || ORDER_API.includes("ВСТАВЬ") || ORDER_API.includes("ТВОЙ-БОТ")) {
+            setStatus("⚠️ В script.js нужно вписать реальный URL проекта Vercel + /api/order.", "error");
             return;
         }
 
