@@ -2,18 +2,19 @@
 """
 SAYT.BUSINESS.TJ ORDER BOT
 Принимает заявки с сайта (POST /api/order) и отправляет их админу в Telegram.
-Плюс авто-пинг для Render.
-Зависимости: pip install python-telegram-bot aiohttp
+Плюс авто-пинг для Render/Koyeb.
 """
 
 import os
 import json
 import time
-import secrets
+import asyncio
 from datetime import datetime
 from pathlib import Path
+
 from aiohttp import web
 import aiohttp
+
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import (
     ApplicationBuilder,
@@ -24,16 +25,14 @@ from telegram.ext import (
     filters,
 )
 
-# 🛡️ Токен из переменных окружения Render (или впиши строкой для локального теста)
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 if not BOT_TOKEN:
-    raise ValueError("❌ ОШИБКА: BOT_TOKEN не найден! Добавь переменную окружения BOT_TOKEN в Render.")
+    raise ValueError("❌ ОШИБКА: BOT_TOKEN не найден! Добавь переменную окружения BOT_TOKEN.")
 
-# ✅ Твой Telegram ID (администратор, кому приходят заявки)
 ADMIN_ID = int(os.environ.get("ADMIN_ID", "6141071010"))
 
 DB_FILE = Path("orders.json")
-RATE_LIMIT_SECONDS = 8  # защита от спама: 1 заявка с одного IP за 8 сек
+RATE_LIMIT_SECONDS = 8
 _last_order_by_ip = {}
 
 
@@ -60,8 +59,6 @@ def new_order_id(data: dict) -> str:
     return f"ORD-{oid:04d}"
 
 
-# ───────────────────────── TELEGRAM ─────────────────────────
-
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text(
         "🤖 Бот заявок SAYT.BUSINESS.TJ на связи.\n"
@@ -80,11 +77,14 @@ async def cmd_orders(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if update.effective_user.id != ADMIN_ID:
         await update.message.reply_text("⛔ Доступ только для администратора.")
         return
+
     data = load_orders()
     orders = list(data["orders"].values())[-10:]
+
     if not orders:
         await update.message.reply_text("Заявок пока нет.")
         return
+
     lines = []
     for o in reversed(orders):
         lines.append(
@@ -93,9 +93,11 @@ async def cmd_orders(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             f"💼 {o['service']}\n"
             f"💬 {o['message'][:120]}"
         )
+
     text = "📋 Последние заявки:\n\n" + "\n\n".join(lines)
     if len(text) > 4000:
         text = text[:3990] + "…"
+
     await update.message.reply_text(text)
 
 
@@ -114,6 +116,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
     data = load_orders()
     order = data["orders"].get(order_id)
+
     if not order:
         await query.answer("Заявка не найдена", show_alert=True)
         return
@@ -127,6 +130,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                 await query.edit_message_caption(caption=old + "\n\n✅ В работе")
             else:
                 await query.edit_message_text(text=old + "\n\n✅ В работе")
+
     elif action == "contact":
         await context.bot.send_message(
             chat_id=ADMIN_ID,
@@ -145,8 +149,6 @@ async def unknown_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         "Это бот заявок. Напиши /orders, чтобы посмотреть последние заявки, или /id."
     )
 
-
-# ───────────────────────── HTTP API ─────────────────────────
 
 CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
@@ -168,7 +170,6 @@ async def api_order(request: web.Request) -> web.Response:
     except Exception:
         return web.json_response({"ok": False, "error": "Invalid JSON"}, headers=CORS_HEADERS, status=400)
 
-    # honeypot-поле: если заполнено — это бот-спам
     if (body.get("company") or "").strip():
         return web.json_response({"ok": True, "message": "Спасибо!"}, headers=CORS_HEADERS)
 
@@ -191,20 +192,22 @@ async def api_order(request: web.Request) -> web.Response:
             status=400,
         )
 
-    # простое ограничение частоты по IP
     ip = request.headers.get("X-Forwarded-For", request.remote or "unknown").split(",")[0].strip()
     now = time.time()
     last = _last_order_by_ip.get(ip, 0)
+
     if now - last < RATE_LIMIT_SECONDS:
         return web.json_response(
             {"ok": False, "error": "Подожди пару секунд перед следующей заявкой."},
             headers=CORS_HEADERS,
             status=429,
         )
+
     _last_order_by_ip[ip] = now
 
     data = load_orders()
     oid = new_order_id(data)
+
     order = {
         "id": oid,
         "time": datetime.now().strftime("%d.%m.%Y %H:%M:%S"),
@@ -215,6 +218,7 @@ async def api_order(request: web.Request) -> web.Response:
         "ip": ip,
         "status": "new",
     }
+
     data["orders"][oid] = order
     save_orders(data)
 
@@ -238,14 +242,14 @@ async def api_order(request: web.Request) -> web.Response:
     )
 
     try:
-        app_tg: ApplicationBuilder = request.app["tg_app"]
+        app_tg = request.app["tg_app"]
         await app_tg.bot.send_message(
             chat_id=ADMIN_ID,
             text=admin_text[:4000],
             reply_markup=keyboard,
         )
     except Exception as e:
-        print(f"[order] ошибка отправки в TG: {e}")
+        print(f"[order] ошибка отправки в TG: {e}", flush=True)
 
     return web.json_response(
         {"ok": True, "order_id": oid, "message": "Заявка отправлена!"},
@@ -253,25 +257,29 @@ async def api_order(request: web.Request) -> web.Response:
     )
 
 
-# ───────────────────────── AUTO-PING ─────────────────────────
-
 async def self_ping():
-    url = os.environ.get("RENDER_EXTERNAL_URL")
+    url = (
+        os.environ.get("RENDER_EXTERNAL_URL")
+        or os.environ.get("SELF_URL")
+        or os.environ.get("APP_URL")
+        or ""
+    ).strip()
+
     if not url:
-        print("⚠️ RENDER_EXTERNAL_URL не найден. Авто-пинг отключён (локальный запуск).")
+        print("⚠️ RENDER_EXTERNAL_URL / SELF_URL не найден. Авто-пинг отключён.", flush=True)
         return
-    print(f"🔄 Авто-пинг активирован для: {url}")
+
+    print(f"🔄 Авто-пинг активирован для: {url}", flush=True)
+
     while True:
         await asyncio.sleep(180)
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.get(url, timeout=15) as response:
-                    print(f"🔄 Самопроверка: HTTP {response.status}")
+                    print(f"🔄 Самопроверка: HTTP {response.status}", flush=True)
         except Exception as e:
-            print(f"❌ Ошибка самопроверки: {e}")
+            print(f"❌ Ошибка самопроверки: {e}", flush=True)
 
-
-# ───────────────────────── MAIN ─────────────────────────
 
 async def main() -> None:
     load_orders()
@@ -288,7 +296,7 @@ async def main() -> None:
     await tg_app.initialize()
     await tg_app.start()
     await tg_app.updater.start_polling()
-    print("✅ Telegram-бот запущен.")
+    print("✅ Telegram-бот запущен.", flush=True)
 
     web_app = web.Application()
     web_app["tg_app"] = tg_app
@@ -297,14 +305,14 @@ async def main() -> None:
 
     runner = web.AppRunner(web_app)
     await runner.setup()
+
     port = int(os.environ.get("PORT", "8765"))
     site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
-    print(f"✅ HTTP сервер запущен на порту {port}")
+    print(f"✅ HTTP сервер запущен на порту {port}", flush=True)
 
     await asyncio.Event().wait()
 
 
 if __name__ == "__main__":
-    import asyncio  # на случай локального запуска
     asyncio.run(main())
