@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-SAYT.BUSINESS.TJ — Vercel Serverless + Telegram Webhook
+SAYT BUSINESS TJ — Vercel Serverless + Telegram Webhook
 Без pip-зависимостей (только стандартная библиотека Python).
 """
 import os
@@ -15,8 +15,10 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 ADMIN_ID = os.environ.get("ADMIN_ID", "6141071010").strip()
 
 TG_API = f"https://api.telegram.org/bot{BOT_TOKEN}/"
+SITE_URL = "https://zoirovmustafo701-dot.github.io/SAYT.BUSINESS.TJ"
 
 _last_ip = {}
+
 
 def tg_call(method, payload=None):
     if not BOT_TOKEN:
@@ -27,13 +29,19 @@ def tg_call(method, payload=None):
     if payload is not None:
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers=headers,
+        method="POST" if data else "GET"
+    )
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             return json.loads(r.read().decode("utf-8"))
     except Exception as e:
         print("TG error:", method, e, flush=True)
         return None
+
 
 def send_order_to_admin(order):
     oid = order["id"]
@@ -46,7 +54,8 @@ def send_order_to_admin(order):
         ]
     }
     text = (
-        f"🚀 Новая заявка с сайта SAYT.BUSINESS.TJ!\n\n"
+        f"🚀 Новая заявка с сайта SAYT BUSINESS TJ!\n"
+        f"🌐 {SITE_URL}\n\n"
         f"🆔 {oid}\n"
         f"🕒 {order['time']}\n"
         f"👤 Имя: {order['name']}\n"
@@ -59,6 +68,7 @@ def send_order_to_admin(order):
         "text": text[:4000],
         "reply_markup": keyboard,
     })
+
 
 class handler(BaseHTTPRequestHandler):
     def _cors(self):
@@ -93,7 +103,7 @@ class handler(BaseHTTPRequestHandler):
         path = urllib.parse.urlparse(self.path).path
 
         if path in ("/", "/api", "/api/health"):
-            return self._text("SAYT.BUSINESS.TJ Order Bot is Alive!")
+            return self._text("SAYT BUSINESS TJ Order Bot is Alive!")
 
         if path == "/api/setwebhook":
             host = (
@@ -162,7 +172,10 @@ class handler(BaseHTTPRequestHandler):
 
         res = send_order_to_admin(order)
         if not res or not res.get("ok"):
-            return self._json({"ok": False, "error": "Не удалось отправить в Telegram. Проверь BOT_TOKEN и ADMIN_ID."}, 500)
+            return self._json(
+                {"ok": False, "error": "Не удалось отправить в Telegram. Проверь BOT_TOKEN и ADMIN_ID."},
+                500
+            )
 
         return self._json({"ok": True, "order_id": oid, "message": "Заявка отправлена!"})
 
@@ -174,7 +187,11 @@ class handler(BaseHTTPRequestHandler):
             if text in ("/start", "start"):
                 tg_call("sendMessage", {
                     "chat_id": chat_id,
-                    "text": "🤖 Бот заявок SAYT.BUSINESS.TJ на связи. Заявки с сайта приходят сюда.",
+                    "text": (
+                        "🤖 Бот заявок SAYT BUSINESS TJ на связи.\n"
+                        f"🌐 Сайт: {SITE_URL}\n\n"
+                        "Все заявки с сайта приходят сюда."
+                    ),
                 })
             elif text == "/id":
                 tg_call("sendMessage", {"chat_id": chat_id, "text": f"🆔 Твой ID: {chat_id}"})
