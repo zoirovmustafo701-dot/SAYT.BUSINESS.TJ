@@ -7,7 +7,7 @@
    Пример:
    const ORDER_API = "https://sayt-business-tj.vercel.app/api/order";
 */
-const ORDER_API = "https://твой-проект.vercel.app/api/order";
+const ORDER_API = "https://sayt-business-tj.vercel.app/api/order";
 
 console.log("SAYT.BUSINESS.TJ запущен 🚀");
 
